@@ -97,4 +97,4 @@ const labels={overview:'Обзор',growth:'Рост и аналитика',sale
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.getElementById('crumb').textContent=labels[id]||'Обзор';window.scrollTo({top:0,behavior:'smooth'});if(!labels[id])showPage('overview')}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 const assistant=document.getElementById('assistant');document.getElementById('assistant-open').onclick=()=>assistant.classList.toggle('open');document.getElementById('assistant-close').onclick=()=>assistant.classList.remove('open');
-</script></body></html>
+</script><script src="./hq.js" defer></script></body></html>
