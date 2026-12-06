@@ -659,6 +659,7 @@ svg.icon, .logo__crown { fill: none; stroke: currentColor; stroke-width: 1.7; st
 }
 @media (max-width: 640px) {
   .header .btn--sm { display: none; }
+  .header .btn--ghost.btn--sm { display: inline-flex; padding: 8px 10px; font-size: 10px; }
   .sport-row { grid-template-columns: 52px 1fr; }
   .sport-row .tags { grid-column: 2; justify-content: flex-start; }
   .journey::before { left: 45px; }
