@@ -846,3 +846,18 @@ html.t-tech .hud { opacity: .9; }
 .demo__note { margin-top: clamp(18px, 2.4vw, 26px); color: var(--dim); font-size: 13px; line-height: 1.6; }
 .demo__note .link-arrow { margin-left: 6px; }
 @media (prefers-reduced-motion: reduce) { .demo__bar i { transition: none; } }
+
+/* ============ v5: продающая структура — выгоды, осознанная игра ============ */
+.gains__grid { display: grid; grid-template-columns: 1fr; gap: clamp(14px, 2vw, 22px); }
+@media (min-width: 640px) { .gains__grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1101px) { .gains__grid { grid-template-columns: repeat(3, 1fr); } }
+.gains__grid li { position: relative; border: 1px solid var(--line); border-radius: 16px; padding: clamp(22px, 2.6vw, 30px); background: linear-gradient(165deg, var(--panel), #0b0b0e); }
+.gains__grid li::before { content: ''; display: block; width: 28px; height: 2px; background: var(--gold); margin-bottom: 16px; }
+.gains__grid li b { display: block; font-size: clamp(16px, 1.6vw, 18px); font-weight: 600; color: var(--gold-2); margin-bottom: 8px; line-height: 1.3; }
+.gains__grid li p { color: var(--muted); font-size: 14.5px; line-height: 1.65; }
+.gains__grid .soon { position: absolute; top: 16px; right: 16px; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-2); border: 1px solid var(--line-strong); border-radius: 10px; padding: 3px 9px; }
+.gains__grid--3 li { padding-top: clamp(26px, 3vw, 34px); }
+.cta-row { margin-top: clamp(26px, 3.4vw, 40px); display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.cta-row__note { color: var(--dim); font-size: 13px; }
+.mindful { background: linear-gradient(180deg, var(--bg) 0%, #0a0a0d 50%, var(--bg) 100%); }
+.mindful .principles__risk { margin-top: clamp(18px, 2.4vw, 28px); }
