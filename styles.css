@@ -787,3 +787,15 @@ svg.icon, .logo__crown { fill: none; stroke: currentColor; stroke-width: 1.7; st
   .hero__chips { order: 5; display: none; }
   .age-badge { right: 6%; bottom: 18%; }
 }
+
+/* --- v2.1: принципы (8 карточек), подпись тарифа, блок о рисках --- */
+@media (min-width: 1101px) { .principles__grid { grid-template-columns: repeat(4, 1fr); } }
+.plan__fit { font-size: 13.5px; line-height: 1.5; color: var(--dim); margin-top: -6px; }
+.principles__risk { margin-top: clamp(18px, 2.4vw, 28px); padding: 18px 20px; border-left: 2px solid var(--gold); background: linear-gradient(165deg, var(--panel), #0b0b0e); border-radius: 0 14px 14px 0; color: var(--muted); font-size: 14.5px; line-height: 1.7; }
+.principles__risk b { color: var(--gold-2); font-weight: 600; }
+
+/* --- v2.2: блок «Кто мы» --- */
+.who__text { max-width: 720px; display: grid; gap: 14px; }
+.who__text p { color: var(--muted); font-size: clamp(15px, 1.6vw, 17px); line-height: 1.75; }
+
+.partners__why { grid-template-columns: 1fr; max-width: 760px; }
