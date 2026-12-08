@@ -815,6 +815,17 @@ svg.icon, .logo__crown { fill: none; stroke: currentColor; stroke-width: 1.7; st
 html.t-tech .hero__bg::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 56px 56px; -webkit-mask-image: radial-gradient(ellipse at 72% 34%, #000 0%, transparent 72%); mask-image: radial-gradient(ellipse at 72% 34%, #000 0%, transparent 72%); }
 html.t-tech .hud { opacity: .9; }
 
+/* вариант «чёрно-белый люкс + тонкое золото» */
+html.t-mono { --gold: #f1f1f1; --gold-2: #ffffff; --gold-deep: #b9b9b9; --text: #f5f5f5; --muted: #b3b3b3; --dim: #7b7b7b;
+  --line: rgba(255,255,255,.16); --line-strong: rgba(255,255,255,.34); --bg: #050505; --panel: #0e0e10; --panel-2: #131316;
+  --grad-gold: linear-gradient(135deg, #ffffff 0%, #e8e8e8 42%, #bdbdbd 70%, #f6f6f6 100%); --hud-c: #ffffff; --hud-accent: #c9a96a; }
+html.t-mono .hero__lion { filter: grayscale(1) contrast(1.1) brightness(1.04); }
+html.t-mono .hero__lion-glow { filter: grayscale(1); }
+html.t-mono .hero__bg { background: radial-gradient(52% 60% at 78% 26%, rgba(255,255,255,.10), transparent 62%), linear-gradient(180deg, #050505 0%, #09090a 55%, #060606 100%); }
+html.t-mono .hero__bg::after { background: linear-gradient(112deg, transparent 42%, rgba(255,255,255,.05) 46%, transparent 50%); }
+html.t-mono .btn--gold { box-shadow: 0 10px 30px -14px rgba(255,255,255,.35), inset 0 1px 0 rgba(255,255,255,.6); }
+html.t-mono .eyebrow { color: #c9a96a; }
+
 /* ============ демо-разбор ============ */
 .demo__card { border: 1px solid var(--line); border-radius: 20px; padding: clamp(18px, 3vw, 34px); background: linear-gradient(165deg, var(--panel), #0a0a0c); }
 .demo__tag { display: inline-block; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-2); border: 1px solid var(--line-strong); border-radius: 12px; padding: 6px 14px; margin-bottom: clamp(16px, 2.4vw, 26px); }
@@ -846,64 +857,3 @@ html.t-tech .hud { opacity: .9; }
 .demo__note { margin-top: clamp(18px, 2.4vw, 26px); color: var(--dim); font-size: 13px; line-height: 1.6; }
 .demo__note .link-arrow { margin-left: 6px; }
 @media (prefers-reduced-motion: reduce) { .demo__bar i { transition: none; } }
-
-/* ============ v4: постер, линия, приборные рамки ============ */
-/* подписи разделов: обычный регистр и короткая золотая линия вместо номеров и капса */
-.eyebrow { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 500; letter-spacing: .02em; text-transform: none; color: var(--gold-2); }
-.eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--gold); flex: none; }
-.hero__content .eyebrow { margin-bottom: 20px; }
-
-/* появление: только проявление, без «подъёма» */
-.reveal { transform: none; transition: opacity .7s ease; }
-
-/* заголовок-постер: строки выезжают из-под маски, одна последовательность при загрузке */
-.hero__title { line-height: .98; letter-spacing: -.02em; margin-bottom: 0; }
-.hero__title .ln { display: block; clip-path: inset(0 -60vw 0 -60vw); padding: .1em 0 .16em; margin: -.1em 0 -.16em; }
-.hero__title .ln > span { display: block; transform: translateY(110%); animation: lnup .95s cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: calc(var(--i) * .1s + .15s); }
-@keyframes lnup { to { transform: none; } }
-.hero__rule { display: block; height: 2px; width: min(520px, 100%); margin: clamp(16px, 2.2vw, 26px) 0 clamp(16px, 2vw, 24px);
-  background: linear-gradient(90deg, var(--gold), rgba(212, 178, 102, 0)); transform: scaleX(0); transform-origin: left; animation: ruledraw 1.3s .8s cubic-bezier(.2, .8, .2, 1) forwards; }
-@keyframes ruledraw { to { transform: scaleX(1); } }
-.hud { animation: hudin 1.4s .35s cubic-bezier(.2, .8, .2, 1) both; }
-@keyframes hudin { from { opacity: 0; transform: scale(.9) rotate(-14deg); } }
-@media (min-width: 1025px) {
-  .hero__inner { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); }
-  .hero__title { font-size: clamp(42px, 6.4vw, 96px); position: relative; z-index: 4; text-shadow: 0 2px 50px rgba(0, 0, 0, .55); }
-  .hero__title .ln { white-space: nowrap; }
-  .hero__content { position: relative; z-index: 3; min-width: 0; }
-  .hero__visual { z-index: 1; }
-  .hero__cta { gap: 12px; }
-  .hud__labels text:last-child { display: none; }
-}
-@media (max-width: 1024px) { .hero__rule { margin-inline: auto; transform-origin: center; order: 1; } .hero__title { margin-bottom: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .hero__title .ln > span, .hero__rule, .hud { animation: none; transform: none; }
-}
-
-/* свет за курсором на первом экране и лёгкий параллакс льва (только мышь) */
-.hero__spot { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(460px circle at var(--mx, 72%) var(--my, 30%), rgba(233, 214, 164, .13), transparent 70%); }
-.hero__lion { transition: transform .25s ease-out; transform: translate(calc(var(--px, 0) * -9px), calc(var(--py, 0) * -7px)); }
-
-/* бегущая строка */
-.ticker { overflow: hidden; border-block: 1px solid var(--line-soft); padding: clamp(14px, 2.2vw, 26px) 0; background: #070708; }
-.ticker__track { display: flex; align-items: center; gap: clamp(22px, 3vw, 46px); width: max-content; animation: tick 46s linear infinite; }
-.ticker span { font-family: var(--font-display); font-size: clamp(24px, 4.8vw, 60px); text-transform: uppercase; letter-spacing: -.01em; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgba(233, 214, 164, .5); }
-.ticker span:nth-of-type(even) { color: var(--text); -webkit-text-stroke: 0; }
-.ticker i { width: 9px; height: 9px; background: var(--gold); transform: rotate(45deg); flex: none; }
-@keyframes tick { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .ticker__track { animation: none; } }
-
-/* полоса прокрутки и зерно */
-.progress { position: fixed; top: 0; left: 0; height: 2px; width: 100%; z-index: 400; background: var(--grad-gold); transform: scaleX(var(--sp, 0)); transform-origin: left; pointer-events: none; }
-.grain { position: fixed; inset: 0; z-index: 399; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
-
-/* технические рамки: острые углы и золотые метки в углах главных панелей */
-.report, .free, .demo__card, .plan, .principles__grid li, .partners__steps li, .partners__why article, .step, .alt-routes, .faq__item, .promo, .rblock { border-radius: 6px; }
-.report, .free, .demo__card, .plan { position: relative; }
-.report::after, .free::after, .demo__card::after, .plan::after {
-  content: ''; position: absolute; inset: 9px; pointer-events: none; opacity: .75;
-  --g: linear-gradient(#d4b266, #d4b266);
-  background: var(--g) 0 0 / 14px 1px no-repeat, var(--g) 0 0 / 1px 14px no-repeat, var(--g) 100% 0 / 14px 1px no-repeat, var(--g) 100% 0 / 1px 14px no-repeat,
-              var(--g) 0 100% / 14px 1px no-repeat, var(--g) 0 100% / 1px 14px no-repeat, var(--g) 100% 100% / 14px 1px no-repeat, var(--g) 100% 100% / 1px 14px no-repeat;
-}

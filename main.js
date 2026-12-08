@@ -267,35 +267,3 @@
   if (reset) reset.addEventListener('click', function () { Object.keys(inp).forEach(function (k) { inp[k].value = DEF[k]; }); update(false); });
   update(false);
 })();
-
-
-/* ---------- полоса прокрутки, свет за курсором, параллакс льва ---------- */
-(function () {
-  'use strict';
-  var root = document.documentElement, ticking = false;
-  function prog() {
-    var h = root.scrollHeight - window.innerHeight;
-    root.style.setProperty('--sp', h > 0 ? Math.min(1, window.scrollY / h).toFixed(4) : 0);
-    ticking = false;
-  }
-  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(prog); } }, { passive: true });
-  prog();
-  var hero = document.getElementById('hero');
-  var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (hero && fine && !calm) {
-    var raf = 0;
-    hero.addEventListener('pointermove', function (e) {
-      if (raf) return;
-      raf = requestAnimationFrame(function () {
-        raf = 0;
-        var r = hero.getBoundingClientRect();
-        var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        hero.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
-        hero.style.setProperty('--my', (y * 100).toFixed(1) + '%');
-        hero.style.setProperty('--px', (x * 2 - 1).toFixed(3));
-        hero.style.setProperty('--py', (y * 2 - 1).toFixed(3));
-      });
-    });
-  }
-})();
