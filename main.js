@@ -220,3 +220,50 @@
     window.addEventListener('resize', update);
     update();
 })();
+
+
+/* ---------- демо-разбор: ползунки факторов (условный матч, без реальных данных) ---------- */
+(function () {
+  'use strict';
+  var box = document.getElementById('demo'); if (!box) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var inp = { fa: $('dFormA'), fb: $('dFormB'), loss: $('dLoss'), load: $('dLoad') };
+  var out = { fa: $('dFormAOut'), fb: $('dFormBOut'), loss: $('dLossOut'), load: $('dLoadOut') };
+  var rows = {}; Array.prototype.forEach.call(box.querySelectorAll('.demo__row'), function (r) { rows[r.getAttribute('data-k')] = r; });
+  var why = $('dWhy'), reset = $('dReset');
+  var DEF = { fa: 60, fb: 55, loss: 20, load: 40 };
+  var RANK = ['Основной сценарий', 'Дополнительный сценарий', 'Рисковый сценарий'];
+  var word = {
+    form: function (v) { return v < 34 ? 'слабая' : v < 67 ? 'средняя' : 'сильная'; },
+    loss: function (v) { return v < 25 ? 'почти нет' : v < 60 ? 'есть потери' : 'много потерь'; },
+    load: function (v) { return v < 34 ? 'лёгкая' : v < 67 ? 'умеренная' : 'плотная'; }
+  };
+  var used = false;
+  function update(userInput) {
+    var fa = +inp.fa.value / 100, fb = +inp.fb.value / 100, loss = +inp.loss.value / 100, load = +inp.load.value / 100;
+    ['fa', 'fb', 'loss', 'load'].forEach(function (k) {
+      var el = inp[k]; el.style.setProperty('--p', el.value + '%');
+      var w = k === 'fa' || k === 'fb' ? word.form(+el.value) : word[k](+el.value);
+      out[k].textContent = w; el.setAttribute('aria-valuetext', w);
+    });
+    var sc = { a: Math.max(.15, 1 + 1.2 * fa - .9 * loss - .5 * load), b: 1 + 1.2 * fb, d: .9 + .5 * (1 - Math.abs(fa - fb)) };
+    var order = ['a', 'd', 'b'].sort(function (x, y) { return sc[y] - sc[x]; });
+    var max = sc[order[0]];
+    order.forEach(function (k, i) {
+      var r = rows[k]; r.style.order = i; r.setAttribute('data-rank', i + 1);
+      r.querySelector('.demo__rank').textContent = RANK[i];
+      r.querySelector('.demo__bar i').style.width = Math.max(12, Math.round(sc[k] / max * 100)) + '%';
+    });
+    var parts = [], diff = fa - fb;
+    if (Math.abs(diff) < .12) parts.push('Формы близки: вес сценариев выравнивается, решают составы и календарь.');
+    else if (diff > 0) parts.push(order[0] === 'a' ? 'Форма «А» выше: её сценарий выходит вперёд.' : 'Форма «А» выше, но другие факторы перевешивают.');
+    else parts.push(order[0] === 'b' ? 'Форма «Б» выше: её сценарий выходит вперёд.' : 'Форма «Б» выше, но другие факторы перевешивают.');
+    if (loss > .6) parts.push('Потери в составе «А» заметно снижают вес её сценария.');
+    if (load > .6) parts.push('Плотный календарь «А» добавляет риск просадки.');
+    why.textContent = parts.join(' ');
+    if (userInput && !used) { used = true; (window.dataLayer = window.dataLayer || []).push({ event: 'pl_demo_use' }); }
+  }
+  Object.keys(inp).forEach(function (k) { inp[k].addEventListener('input', function () { update(true); }); });
+  if (reset) reset.addEventListener('click', function () { Object.keys(inp).forEach(function (k) { inp[k].value = DEF[k]; }); update(false); });
+  update(false);
+})();

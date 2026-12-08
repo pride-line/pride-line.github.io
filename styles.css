@@ -799,3 +799,61 @@ svg.icon, .logo__crown { fill: none; stroke: currentColor; stroke-width: 1.7; st
 .who__text p { color: var(--muted); font-size: clamp(15px, 1.6vw, 17px); line-height: 1.75; }
 
 .partners__why { grid-template-columns: 1fr; max-width: 760px; }
+
+/* ============ v3: хай-тек. Приборная панель (HUD) вокруг льва ============ */
+.hero__lion-wrap { isolation: isolate; }
+.hud { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; color: var(--hud-c, #e9d6a4); mix-blend-mode: screen; opacity: .72; }
+.hud__ring circle, .hud__ticks line, .hud__cross path { fill: none; stroke: var(--hud-c, #e9d6a4); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .5; }
+.hud__ticks line { opacity: .42; }
+.hud__accent { fill: none; stroke: var(--hud-accent, #d4b266); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.hud__labels text { font-family: var(--font-display); font-size: 8.5px; letter-spacing: .32em; fill: var(--hud-c, #e9d6a4); opacity: .6; }
+.hud__sweep { transform-box: view-box; transform-origin: 50% 50%; animation: hudsweep 18s linear infinite; }
+@keyframes hudsweep { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .hud__sweep { animation: none; } }
+
+/* вариант «хай-тек»: чёрно-золотой + тонкая сетка и приборные детали */
+html.t-tech .hero__bg::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 56px 56px; -webkit-mask-image: radial-gradient(ellipse at 72% 34%, #000 0%, transparent 72%); mask-image: radial-gradient(ellipse at 72% 34%, #000 0%, transparent 72%); }
+html.t-tech .hud { opacity: .9; }
+
+/* вариант «чёрно-белый люкс + тонкое золото» */
+html.t-mono { --gold: #f1f1f1; --gold-2: #ffffff; --gold-deep: #b9b9b9; --text: #f5f5f5; --muted: #b3b3b3; --dim: #7b7b7b;
+  --line: rgba(255,255,255,.16); --line-strong: rgba(255,255,255,.34); --bg: #050505; --panel: #0e0e10; --panel-2: #131316;
+  --grad-gold: linear-gradient(135deg, #ffffff 0%, #e8e8e8 42%, #bdbdbd 70%, #f6f6f6 100%); --hud-c: #ffffff; --hud-accent: #c9a96a; }
+html.t-mono .hero__lion { filter: grayscale(1) contrast(1.1) brightness(1.04); }
+html.t-mono .hero__lion-glow { filter: grayscale(1); }
+html.t-mono .hero__bg { background: radial-gradient(52% 60% at 78% 26%, rgba(255,255,255,.10), transparent 62%), linear-gradient(180deg, #050505 0%, #09090a 55%, #060606 100%); }
+html.t-mono .hero__bg::after { background: linear-gradient(112deg, transparent 42%, rgba(255,255,255,.05) 46%, transparent 50%); }
+html.t-mono .btn--gold { box-shadow: 0 10px 30px -14px rgba(255,255,255,.35), inset 0 1px 0 rgba(255,255,255,.6); }
+html.t-mono .eyebrow { color: #c9a96a; }
+
+/* ============ демо-разбор ============ */
+.demo__card { border: 1px solid var(--line); border-radius: 20px; padding: clamp(18px, 3vw, 34px); background: linear-gradient(165deg, var(--panel), #0a0a0c); }
+.demo__tag { display: inline-block; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-2); border: 1px solid var(--line-strong); border-radius: 12px; padding: 6px 14px; margin-bottom: clamp(16px, 2.4vw, 26px); }
+.demo__grid { display: grid; grid-template-columns: 1fr; gap: clamp(22px, 3vw, 40px); }
+@media (min-width: 900px) { .demo__grid { grid-template-columns: 1fr 1.05fr; align-items: start; } }
+.demo__controls { display: grid; gap: 18px; }
+.demo__ctl-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-size: 14.5px; }
+.demo__ctl-top label { color: var(--text); font-weight: 600; }
+.demo__ctl-top output { color: var(--gold-2); font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.demo__ends { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--dim); letter-spacing: .04em; }
+.demo input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 30px; background: transparent; cursor: pointer; margin: 0; --p: 50%; }
+.demo input[type=range]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, var(--gold) var(--p), rgba(255,255,255,.16) var(--p)); border-radius: 2px; }
+.demo input[type=range]::-moz-range-track { height: 2px; background: rgba(255,255,255,.16); border-radius: 2px; }
+.demo input[type=range]::-moz-range-progress { height: 2px; background: var(--gold); }
+.demo input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -10px; border-radius: 50%; background: #0a0a0c; border: 1.5px solid var(--gold); box-shadow: 0 0 0 4px rgba(255,255,255,.05); }
+.demo input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #0a0a0c; border: 1.5px solid var(--gold); }
+.demo__reset { justify-self: start; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line-soft); border-radius: 999px; padding: 9px 18px; }
+.demo__reset:hover { color: var(--text); border-color: var(--line-strong); }
+.demo__rows { display: flex; flex-direction: column; }
+.demo__row { display: grid; gap: 7px; padding: 15px 0; border-bottom: 1px solid var(--line-soft); }
+.demo__row:first-child { padding-top: 0; }
+.demo__rank { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.demo__row strong { font-weight: 600; font-size: 15.5px; color: var(--text); }
+.demo__bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+.demo__bar i { display: block; height: 100%; width: 50%; background: var(--grad-gold); border-radius: 999px; transition: width .45s ease; }
+.demo__row[data-rank="1"] .demo__rank { color: var(--silver); }
+.demo__row[data-rank="2"] .demo__bar i { opacity: .55; }
+.demo__why { margin-top: 16px; color: var(--muted); font-size: 14.5px; line-height: 1.7; min-height: 3.4em; }
+.demo__note { margin-top: clamp(18px, 2.4vw, 26px); color: var(--dim); font-size: 13px; line-height: 1.6; }
+.demo__note .link-arrow { margin-left: 6px; }
+@media (prefers-reduced-motion: reduce) { .demo__bar i { transition: none; } }
