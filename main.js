@@ -171,16 +171,47 @@
   update();
 })();
 
-/* ---------- lightweight event layer for future analytics ---------- */
+/* ---------- события и источники трафика ----------
+   Что работает прямо сейчас: UTM-метки и код трафера (?t=trf_… / ?ref=ref_…) запоминаются на сессию
+   и прикладываются к каждому событию; события кладутся в window.dataLayer.
+   Что нужно, чтобы цифры реально собирались: подключить счётчик (Яндекс Метрика / Google Tag Manager читают dataLayer)
+   либо задать window.PL_TRACK_URL — тогда события уходят на этот адрес (sendBeacon). Пока ничего не задано — только dataLayer. */
 (function () {
   'use strict';
   window.dataLayer = window.dataLayer || [];
+  var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 't', 'ref'];
+  var attr = {};
+  try {
+    var saved = JSON.parse(window.sessionStorage.getItem('pl_attr') || '{}');
+    var q = new URLSearchParams(location.search);
+    KEYS.forEach(function (k) { var v = q.get(k); if (v) saved[k] = String(v).slice(0, 80); });
+    window.sessionStorage.setItem('pl_attr', JSON.stringify(saved));
+    attr = saved;
+  } catch (e) { /* хранилище недоступно — работаем без памяти */ }
+  function send(name, extra) {
+    var payload = { event: name, ts: Date.now(), page: location.pathname };
+    Object.keys(attr).forEach(function (k) { payload[k] = attr[k]; });
+    if (extra) Object.keys(extra).forEach(function (k) { payload[k] = extra[k]; });
+    window.dataLayer.push(payload);
+    var url = window.PL_TRACK_URL;
+    if (url && navigator.sendBeacon) { try { navigator.sendBeacon(url, JSON.stringify(payload)); } catch (e) { /* noop */ } }
+  }
+  window.plTrack = send;
+  send('pl_view');
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-track]') : null;
-    if (t) {
-      window.dataLayer.push({ event: 'pl_click', track: t.getAttribute('data-track'), ts: Date.now() });
-    }
+    if (t) send('pl_click', { track: t.getAttribute('data-track') });
   }, true);
+  /* один раз за визит: тарифы и пример отчёта попали в экран */
+  if ('IntersectionObserver' in window) {
+    [['pricing', 'pl_view_pricing'], ['analytics', 'pl_view_example']].forEach(function (p) {
+      var el = document.getElementById(p[0]); if (!el) return;
+      var o = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { send(p[1]); o.disconnect(); } }, { threshold: 0, rootMargin: '0px 0px -35% 0px' });
+      o.observe(el);
+    });
+  }
+  var cp = document.getElementById('copyPromo');
+  if (cp) cp.addEventListener('click', function () { send('pl_copy_promo'); });
 })();
 
 /* ---------- traffer attribution: ?t=trf_xxx подставляется в ссылки бота ---------- */
