@@ -112,39 +112,6 @@
     });
   });
 
-  /* ---------- copy promo code ---------- */
-  var copyBtn = document.getElementById('copyPromo');
-  var copyLabel = document.getElementById('copyPromoLabel');
-  if (copyBtn && copyLabel) {
-    var code = copyBtn.getAttribute('data-code') || 'PRIDELINE';
-    var resetTimer = null;
-    var done = function () {
-      copyLabel.textContent = 'Скопировано: ' + code;
-      if (resetTimer) window.clearTimeout(resetTimer);
-      resetTimer = window.setTimeout(function () {
-        copyLabel.textContent = 'Скопировать промокод';
-      }, 2200);
-    };
-    var fallbackCopy = function () {
-      var ta = document.createElement('textarea');
-      ta.value = code;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) { /* noop */ }
-      document.body.removeChild(ta);
-    };
-    copyBtn.addEventListener('click', function () {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(done, fallbackCopy);
-      } else {
-        fallbackCopy();
-      }
-    });
-  }
-
   /* ---------- footer year ---------- */
   var yearEl = document.getElementById('year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
@@ -210,8 +177,6 @@
       o.observe(el);
     });
   }
-  var cp = document.getElementById('copyPromo');
-  if (cp) cp.addEventListener('click', function () { send('pl_copy_promo'); });
 })();
 
 /* ---------- traffer attribution: ?t=trf_xxx подставляется в ссылки бота ---------- */
