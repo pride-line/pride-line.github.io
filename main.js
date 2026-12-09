@@ -139,10 +139,19 @@
 })();
 
 /* ---------- события и источники трафика ----------
-   Что работает прямо сейчас: UTM-метки и код трафера (?t=trf_… / ?ref=ref_…) запоминаются на сессию
-   и прикладываются к каждому событию; события кладутся в window.dataLayer.
-   Что нужно, чтобы цифры реально собирались: подключить счётчик (Яндекс Метрика / Google Tag Manager читают dataLayer)
-   либо задать window.PL_TRACK_URL — тогда события уходят на этот адрес (sendBeacon). Пока ничего не задано — только dataLayer. */
+   UTM-метки и код трафера (?t=trf_… / ?ref=ref_…) запоминаются на сессию и прикладываются к каждому событию.
+   События кладутся в window.dataLayer и уходят в свой счётчик HQ (sendBeacon на /api/hit): без cookie и личных данных,
+   сервер хранит только счётчики по дням. Если метки utm_source нет, источник берётся из того, откуда пришёл человек.
+   Яндекс Метрика: впишите номер счётчика в PL_METRIKA_ID ниже. Пока 0 — Метрика не подключена и ничего не загружается. */
+(function () {
+  'use strict';
+  var PL_METRIKA_ID = 0;
+  if (!window.PL_TRACK_URL) window.PL_TRACK_URL = 'https://pride-line-hq.prideline.workers.dev/api/hit';
+  if (PL_METRIKA_ID > 0) {
+    (function (m, e, t, r, i, k, a) { m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); }; m[i].l = 1 * new Date(); k = e.createElement(t); a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a); })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
+    window.ym(PL_METRIKA_ID, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true });
+  }
+})();
 (function () {
   'use strict';
   window.dataLayer = window.dataLayer || [];
@@ -152,6 +161,22 @@
     var saved = JSON.parse(window.sessionStorage.getItem('pl_attr') || '{}');
     var q = new URLSearchParams(location.search);
     KEYS.forEach(function (k) { var v = q.get(k); if (v) saved[k] = String(v).slice(0, 80); });
+    if (!saved.utm_source) {
+      var ref = (document.referrer || '').toLowerCase(), src = 'direct';
+      if (ref) {
+        if (/tiktok\./.test(ref)) src = 'tiktok';
+        else if (/youtube\.|youtu\.be/.test(ref)) src = 'youtube';
+        else if (/instagram\./.test(ref)) src = 'instagram';
+        else if (/threads\./.test(ref)) src = 'threads';
+        else if (/dzen\.|zen\.yandex/.test(ref)) src = 'dzen';
+        else if (/(^|\/\/|\.)vk\.com/.test(ref)) src = 'vk';
+        else if (/t\.me|telegram\./.test(ref)) src = 'telegram';
+        else if (/yandex\./.test(ref)) src = 'yandex';
+        else if (/google\./.test(ref)) src = 'google';
+        else if (ref.indexOf(location.host.toLowerCase()) === -1) src = 'other';
+      }
+      saved.utm_source = src;
+    }
     window.sessionStorage.setItem('pl_attr', JSON.stringify(saved));
     attr = saved;
   } catch (e) { /* хранилище недоступно — работаем без памяти */ }
@@ -164,7 +189,9 @@
     if (url && navigator.sendBeacon) { try { navigator.sendBeacon(url, JSON.stringify(payload)); } catch (e) { /* noop */ } }
   }
   window.plTrack = send;
-  send('pl_view');
+  /* открытие считаем один раз за визит: перезагрузка страницы счётчик не раздувает */
+  var seen = false; try { seen = window.sessionStorage.getItem('pl_seen') === '1'; window.sessionStorage.setItem('pl_seen', '1'); } catch (e) { /* без хранилища считаем каждое открытие */ }
+  if (!seen) send('pl_view');
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-track]') : null;
     if (t) send('pl_click', { track: t.getAttribute('data-track') });
@@ -186,9 +213,11 @@
   if (!m) return;
   var code = m[1];
   var fix = function () {
-    document.querySelectorAll('a[href*="t.me/PrideLine1GateBot"]').forEach(function (a) {
-      if (a.href.indexOf('start=') > -1) return;
-      a.href = a.href + (a.href.indexOf('?') > -1 ? '&' : '?') + 'start=' + code;
+    /* основная ссылка, запасной адрес telegram.me и ссылка-приложение tg:// (если t.me не открывается): код трафера не теряется */
+    document.querySelectorAll('a[href*="t.me/PrideLine1GateBot"], a[href*="telegram.me/PrideLine1GateBot"], a[href^="tg://resolve?domain=PrideLine1GateBot"]').forEach(function (a) {
+      var h = a.getAttribute('href') || '';
+      if (h.indexOf('start=') > -1) return;
+      a.setAttribute('href', h + (h.indexOf('?') > -1 ? '&' : '?') + 'start=' + code);
     });
   };
   fix();
