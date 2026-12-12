@@ -210,8 +210,16 @@
 (function () {
   'use strict';
   var m = location.search.match(/[?&]ref=(ref_[0-9]{1,10})/i) || location.search.match(/[?&]t=(trf_[a-z0-9]{1,12})/i);
-  if (!m) return;
-  var code = m[1];
+  var code = m ? m[1] : '';
+  /* нет кода трафера: в ссылку бота кладём источник (src_tiktok, src_youtube…), чтобы бот считал, откуда пришли люди */
+  if (!code) {
+    try {
+      var a = JSON.parse(window.sessionStorage.getItem('pl_attr') || '{}');
+      var s = String(a.utm_source || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
+      if (s) code = 'src_' + s;
+    } catch (e) { /* хранилище недоступно — ссылка остаётся без метки */ }
+  }
+  if (!code) return;
   var fix = function () {
     /* основная ссылка, запасной адрес telegram.me и ссылка-приложение tg:// (если t.me не открывается): код трафера не теряется */
     document.querySelectorAll('a[href*="t.me/PrideLine1GateBot"], a[href*="telegram.me/PrideLine1GateBot"], a[href^="tg://resolve?domain=PrideLine1GateBot"]').forEach(function (a) {
